@@ -49,14 +49,14 @@
     "preco": 19.9,
     "quantidade": 8
   },
-  {
+    {
     "codigo": 6,
-    "titulo": "Harry Potter e a Pedra Filosofal (Filme)",
-    "autor": "Chris Columbus",
-    "isbn": "9786500050424",
-    "genero": "Ficção",
-    "estado": "Ótimo",
-    "preco": 27.0,
-    "quantidade": 0
+    "titulo": "Olga",
+    "autor": "Fernando Morais",
+    "isbn": "9788571642508",
+    "genero": "Biografia",
+    "estado": "Bom",
+    "preco": 29.9,
+    "quantidade": 4
   }
 ]
