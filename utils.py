@@ -1,4 +1,68 @@
+
 """Funções de entrada com validação e formatação."""
+
+
+def validar_texto(texto):
+    """Valida um texto não vazio."""
+    texto = str(texto).strip()
+
+    if not texto:
+        raise ValueError("Campo obrigatório.")
+
+    return texto
+
+
+def validar_inteiro(valor, minimo=0):
+    """Valida um inteiro maior ou igual ao mínimo."""
+    try:
+        numero = int(valor)
+    except (ValueError, TypeError):
+        raise ValueError("Digite um número inteiro.") from None
+
+    if isinstance(valor, float) and not valor.is_integer():
+        raise ValueError("Digite um número inteiro.")
+
+    if numero < minimo:
+        raise ValueError(f"O valor mínimo é {minimo}.")
+
+    return numero
+
+
+def validar_preco(valor):
+    """Valida um preço maior que zero."""
+    try:
+        preco = float(str(valor).replace(",", "."))
+    except (ValueError, TypeError):
+        raise ValueError("Digite um preço válido.") from None
+
+    if preco <= 0:
+        raise ValueError("O preço deve ser maior que zero.")
+
+    return preco
+
+
+def validar_opcao(valor, opcoes):
+    """Valida uma opção sem diferenciar maiúsculas."""
+    valor = str(valor).strip()
+
+    for opcao in opcoes:
+        if valor.lower() == opcao.lower():
+            return opcao
+
+    raise ValueError("Opção inválida.")
+
+
+def validar_isbn(isbn, isbns, atual=None):
+    """Valida um ISBN de 13 dígitos ainda não cadastrado."""
+    isbn = str(isbn).strip()
+
+    if not (isbn.isdigit() and len(isbn) == 13):
+        raise ValueError("O ISBN deve ter 13 dígitos.")
+
+    if isbn in isbns and isbn != atual:
+        raise ValueError("Este ISBN já está cadastrado.")
+
+    return isbn
 
 
 def _sufixo(atual):
@@ -13,9 +77,10 @@ def ler_texto(mensagem, atual=None):
         # Enter sem digitar nada, em edição, mantém o valor que já existia.
         if not texto and atual is not None:
             return atual
-        if texto:
-            return texto
-        print("Campo obrigatório.")
+        try:
+            return validar_texto(texto)
+        except ValueError as erro:
+            print(erro)
 
 
 def ler_inteiro(mensagem, minimo=0, atual=None):
@@ -25,13 +90,9 @@ def ler_inteiro(mensagem, minimo=0, atual=None):
         if not texto and atual is not None:
             return atual
         try:
-            numero = int(texto)
-        except ValueError:
-            print("Digite um número inteiro.")
-            continue
-        if numero >= minimo:
-            return numero
-        print(f"O valor mínimo é {minimo}.")
+            return validar_inteiro(texto, minimo)
+        except ValueError as erro:
+            print(erro)
 
 
 def ler_preco(mensagem, atual=None):
@@ -41,13 +102,9 @@ def ler_preco(mensagem, atual=None):
         if not texto and atual is not None:
             return atual
         try:
-            preco = float(texto.replace(",", "."))
-        except ValueError:
-            print("Digite um preço válido.")
-            continue
-        if preco > 0:
-            return preco
-        print("O preço deve ser maior que zero.")
+            return validar_preco(texto)
+        except ValueError as erro:
+            print(erro)
 
 
 def ler_opcao(mensagem, opcoes, atual=None):
@@ -56,10 +113,10 @@ def ler_opcao(mensagem, opcoes, atual=None):
         texto = input(f"{mensagem} ({', '.join(opcoes)}){_sufixo(atual)}: ").strip()
         if not texto and atual is not None:
             return atual
-        for opcao in opcoes:
-            if texto.lower() == opcao.lower():
-                return opcao
-        print("Opção inválida.")
+        try:
+            return validar_opcao(texto, opcoes)
+        except ValueError as erro:
+            print(erro)
 
 
 def ler_isbn(isbns, atual=None):
@@ -68,12 +125,10 @@ def ler_isbn(isbns, atual=None):
         isbn = input(f"ISBN (13 dígitos){_sufixo(atual)}: ").strip()
         if not isbn and atual is not None:
             return atual
-        if not (isbn.isdigit() and len(isbn) == 13):
-            print("O ISBN deve ter 13 dígitos.")
-        elif isbn in isbns and isbn != atual:
-            print("Este ISBN já está cadastrado.")
-        else:
-            return isbn
+        try:
+            return validar_isbn(isbn, isbns, atual)
+        except ValueError as erro:
+            print(erro)
 
 
 def truncar_titulo(titulo, limite=25):
