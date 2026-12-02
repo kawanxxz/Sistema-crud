@@ -10,6 +10,11 @@ from utils import (
     ler_preco,
     ler_texto,
     truncar_titulo,
+    validar_inteiro,
+    validar_isbn,
+    validar_opcao,
+    validar_preco,
+    validar_texto,
 )
 
 
@@ -38,42 +43,42 @@ def buscar_livros_por_termo(livros, termo):
 
 def cadastrar_livro_dados(livros, dados):
     """Cadastra um livro a partir de um dicionário de dados."""
-    isbn = str(dados["isbn"]).strip()
+    titulo = validar_texto(dados["titulo"])
+    autor = validar_texto(dados["autor"])
+    isbn = validar_isbn(
+        dados["isbn"],
+        {livro["isbn"] for livro in livros},
+    )
 
-    if not (isbn.isdigit() and len(isbn) == 13):
-        raise ValueError("O ISBN deve ter 13 dígitos.")
+    try:
+        genero = validar_opcao(dados["genero"], GENEROS)
+    except ValueError:
+        raise ValueError("Gênero inválido.") from None
 
-    if any(livro["isbn"] == isbn for livro in livros):
-        raise ValueError("Este ISBN já está cadastrado.")
+    try:
+        estado = validar_opcao(dados["estado"], ESTADOS)
+    except ValueError:
+        raise ValueError("Estado de conservação inválido.") from None
 
-    if dados["genero"] not in GENEROS:
-        raise ValueError("Gênero inválido.")
+    preco = validar_preco(dados["preco"])
 
-    if dados["estado"] not in ESTADOS:
-        raise ValueError("Estado de conservação inválido.")
-
-    preco = float(dados["preco"])
-    quantidade = int(dados["quantidade"])
-
-    if preco <= 0:
-        raise ValueError("O preço deve ser maior que zero.")
-
-    if quantidade < 0:
-        raise ValueError("A quantidade não pode ser negativa.")
+    try:
+        quantidade = validar_inteiro(dados["quantidade"], 0)
+    except ValueError as erro:
+        if str(erro) == "O valor mínimo é 0.":
+            raise ValueError("A quantidade não pode ser negativa.") from None
+        raise
 
     livro = {
         "codigo": proximo_codigo(livros),
-        "titulo": str(dados["titulo"]).strip(),
-        "autor": str(dados["autor"]).strip(),
+        "titulo": titulo,
+        "autor": autor,
         "isbn": isbn,
-        "genero": dados["genero"],
-        "estado": dados["estado"],
+        "genero": genero,
+        "estado": estado,
         "preco": preco,
         "quantidade": quantidade,
     }
-
-    if not livro["titulo"] or not livro["autor"]:
-        raise ValueError("Título e autor são obrigatórios.")
 
     livros.append(livro)
     salvar_acervo(livros)
@@ -88,41 +93,44 @@ def editar_livro_dados(livros, codigo, dados):
         raise ValueError("Livro não encontrado.")
 
     atualizado = {**livro, **dados}
-    isbn = str(atualizado["isbn"]).strip()
 
-    if not (isbn.isdigit() and len(isbn) == 13):
-        raise ValueError("O ISBN deve ter 13 dígitos.")
+    titulo = validar_texto(atualizado["titulo"])
+    autor = validar_texto(atualizado["autor"])
 
-    if any(
-        outro["isbn"] == isbn and outro["codigo"] != codigo
-        for outro in livros
-    ):
-        raise ValueError("Este ISBN já está cadastrado.")
+    isbn = validar_isbn(
+        atualizado["isbn"],
+        {
+            outro["isbn"]
+            for outro in livros
+            if outro["codigo"] != codigo
+        },
+    )
 
-    if atualizado["genero"] not in GENEROS:
-        raise ValueError("Gênero inválido.")
+    try:
+        genero = validar_opcao(atualizado["genero"], GENEROS)
+    except ValueError:
+        raise ValueError("Gênero inválido.") from None
 
-    if atualizado["estado"] not in ESTADOS:
-        raise ValueError("Estado de conservação inválido.")
+    try:
+        estado = validar_opcao(atualizado["estado"], ESTADOS)
+    except ValueError:
+        raise ValueError("Estado de conservação inválido.") from None
 
-    preco = float(atualizado["preco"])
-    quantidade = int(atualizado["quantidade"])
-    titulo = str(atualizado["titulo"]).strip()
-    autor = str(atualizado["autor"]).strip()
+    preco = validar_preco(atualizado["preco"])
 
-    if preco <= 0:
-        raise ValueError("O preço deve ser maior que zero.")
-
-    if quantidade < 0:
-        raise ValueError("A quantidade não pode ser negativa.")
-
-    if not titulo or not autor:
-        raise ValueError("Título e autor são obrigatórios.")
+    try:
+        quantidade = validar_inteiro(atualizado["quantidade"], 0)
+    except ValueError as erro:
+        if str(erro) == "O valor mínimo é 0.":
+            raise ValueError("A quantidade não pode ser negativa.") from None
+        raise
 
     atualizado.update({
         "titulo": titulo,
         "autor": autor,
         "isbn": isbn,
+        "genero": genero,
+        "estado": estado,
         "preco": preco,
         "quantidade": quantidade,
     })
