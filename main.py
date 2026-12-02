@@ -15,6 +15,11 @@ from crud import (
 def main():
     """Carrega o acervo e mostra o menu até o usuário sair."""
     livros = carregar_acervo()
+
+    if livros is None:
+        print("Não foi possível carregar o acervo. Corrija o arquivo de dados antes de continuar.")
+        return
+
     isbns = {livro["isbn"] for livro in livros}
 
     while True:
